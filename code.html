@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Feature-Policy" content="autoplay *">
+    <title>Аудио</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #000;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            color: white;
+            cursor: pointer;
+        }
+        .status {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="status" id="status">Загрузка...</div>
+
+    <script>
+        // Создаем аудио элемент динамически
+        function createAndPlayAudio() {
+            const status = document.getElementById('status');
+            
+            try {
+                // Создаем новый аудио элемент
+                const audio = new Audio();
+                audio.src = 'audio.mp3';
+                audio.volume = 1.0;
+                audio.loop = true;
+                
+                // Пытаемся воспроизвести
+                const playPromise = audio.play();
+                
+                if (playPromise !== undefined) {
+                    playPromise.then(() => {
+                        // Успех!
+                        status.classList.add('hidden');
+                        console.log('Аудио воспроизводится!');
+                    }).catch(error => {
+                        // Показываем сообщение о клике
+                        showClickMessage(status, audio);
+                    });
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                showClickMessage(status);
+            }
+        }
+        
+        function showClickMessage(status, audio = null) {
+            status.innerHTML = 'Кликните для воспроизведения аудио';
+            
+            const clickHandler = () => {
+                if (audio) {
+                    audio.play().then(() => {
+                        status.classList.add('hidden');
+                    });
+                } else {
+                    // Создаем новый аудио при клике
+                    const newAudio = new Audio('audio.mp3');
+                    newAudio.volume = 1.0;
+                    newAudio.loop = true;
+                    newAudio.play().then(() => {
+                        status.classList.add('hidden');
+                    });
+                }
+                document.body.removeEventListener('click', clickHandler);
+            };
+            
+            document.body.addEventListener('click', clickHandler);
+        }
+        
+        // Запускаем при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            // Даем время на загрузку страницы
+            setTimeout(createAndPlayAudio, 100);
+        });
+        
+        // Также пробуем при любом пользовательском взаимодействии
+        document.addEventListener('mousemove', createAndPlayAudio, { once: true });
+        document.addEventListener('keydown', createAndPlayAudio, { once: true });
+        document.addEventListener('touchstart', createAndPlayAudio, { once: true });
+    </script>
+</body>
+</html>

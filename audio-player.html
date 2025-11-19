@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Feature-Policy" content="autoplay *">
+</head>
+<body>
+    <audio id="frameAudio" autoplay loop>
+        <source src="../audio.mp3" type="audio/mpeg">
+    </audio>
+    <script>
+        // Автовоспроизведение в iframe часто имеет меньше ограничений
+        const audio = document.getElementById('frameAudio');
+        audio.volume = 0.01; // Минимальная громкость
+        audio.play().catch(e => console.log('Iframe audio blocked'));
+    </script>
+</body>
+</html>
